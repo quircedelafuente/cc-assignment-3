@@ -1,6 +1,4 @@
 $ ansible-playbook site.yml   # first run on the rebuilt VM
-[WARNING]: Collection community.general does not support Ansible version
-2.18.20
 
 PLAY [Turn a bare Ubuntu VM into the cc-demo web service] **********************
 

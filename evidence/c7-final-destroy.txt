@@ -1,15 +1,389 @@
 $ terraform destroy -auto-approve   # after capturing the evidence
+azurerm_resource_group.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce]
+azurerm_virtual_network.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce]
+azurerm_managed_disk.data: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data]
+azurerm_public_ip.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce]
+azurerm_network_security_group.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce]
+azurerm_subnet.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_subnet_network_security_group_association.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_network_interface.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce]
+azurerm_linux_virtual_machine.main: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce]
+azurerm_virtual_machine_data_disk_attachment.data: Refreshing state... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce/dataDisks/disk-cc-a3-quirce-data]
+local_file.inventory: Refreshing state... [id=680bab02a21fdf31f753a7e290757d0890d651d5]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.main will be destroyed
+  - resource "azurerm_linux_virtual_machine" "main" {
+      - admin_username                                         = "azureuser" -> null
+      - allow_extension_operations                             = true -> null
+      - bypass_platform_safety_checks_on_user_schedule_enabled = false -> null
+      - computer_name                                          = "vm-cc-a3-quirce" -> null
+      - disable_password_authentication                        = true -> null
+      - disk_controller_type                                   = "SCSI" -> null
+      - encryption_at_host_enabled                             = false -> null
+      - extensions_time_budget                                 = "PT1H30M" -> null
+      - id                                                     = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce" -> null
+      - location                                               = "denmarkeast" -> null
+      - max_bid_price                                          = -1 -> null
+      - name                                                   = "vm-cc-a3-quirce" -> null
+      - network_interface_ids                                  = [
+          - "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce",
+        ] -> null
+      - os_managed_disk_id                                     = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/vm-cc-a3-quirce_OsDisk_1_5131b2ae261647f2a596824e47a6bb5f" -> null
+      - patch_assessment_mode                                  = "ImageDefault" -> null
+      - patch_mode                                             = "ImageDefault" -> null
+      - platform_fault_domain                                  = -1 -> null
+      - priority                                               = "Regular" -> null
+      - private_ip_address                                     = "10.30.1.4" -> null
+      - private_ip_addresses                                   = [
+          - "10.30.1.4",
+        ] -> null
+      - provision_vm_agent                                     = true -> null
+      - public_ip_address                                      = "9.205.91.111" -> null
+      - public_ip_addresses                                    = [
+          - "9.205.91.111",
+        ] -> null
+      - resource_group_name                                    = "rg-cc-a3-quirce" -> null
+      - secure_boot_enabled                                    = false -> null
+      - size                                                   = "Standard_B1s" -> null
+      - tags                                                   = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+      - virtual_machine_id                                     = "42ea8baa-aa7e-4055-8692-8c077b28c96a" -> null
+      - vm_agent_platform_updates_enabled                      = true -> null
+      - vtpm_enabled                                           = false -> null
+        # (13 unchanged attributes hidden)
+
+      - admin_ssh_key {
+          - public_key = <<-EOT
+                ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL2XTrSkhDXdBkr6yYIRh/UnIA0U+Km+nEqhjsf+fvvU cc-a3
+            EOT -> null
+          - username   = "azureuser" -> null
+        }
+
+      - os_disk {
+          - caching                          = "ReadWrite" -> null
+          - disk_size_gb                     = 30 -> null
+          - id                               = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/vm-cc-a3-quirce_OsDisk_1_5131b2ae261647f2a596824e47a6bb5f" -> null
+          - name                             = "vm-cc-a3-quirce_OsDisk_1_5131b2ae261647f2a596824e47a6bb5f" -> null
+          - storage_account_type             = "StandardSSD_LRS" -> null
+          - write_accelerator_enabled        = false -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - source_image_reference {
+          - offer     = "ubuntu-24_04-lts" -> null
+          - publisher = "Canonical" -> null
+          - sku       = "server" -> null
+          - version   = "latest" -> null
+        }
+    }
+
+  # azurerm_managed_disk.data will be destroyed
+  - resource "azurerm_managed_disk" "data" {
+      - create_option                     = "Empty" -> null
+      - disk_iops_read_only               = 0 -> null
+      - disk_iops_read_write              = 500 -> null
+      - disk_mbps_read_only               = 0 -> null
+      - disk_mbps_read_write              = 100 -> null
+      - disk_size_gb                      = 4 -> null
+      - id                                = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data" -> null
+      - location                          = "denmarkeast" -> null
+      - max_shares                        = 0 -> null
+      - name                              = "disk-cc-a3-quirce-data" -> null
+      - network_access_policy             = "AllowAll" -> null
+      - on_demand_bursting_enabled        = false -> null
+      - optimized_frequent_attach_enabled = false -> null
+      - performance_plus_enabled          = false -> null
+      - public_network_access_enabled     = true -> null
+      - resource_group_name               = "rg-cc-a3-quirce" -> null
+      - storage_account_type              = "StandardSSD_LRS" -> null
+      - tags                              = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+      - trusted_launch_enabled            = false -> null
+      - upload_size_bytes                 = 0 -> null
+        # (14 unchanged attributes hidden)
+    }
+
+  # azurerm_network_interface.main will be destroyed
+  - resource "azurerm_network_interface" "main" {
+      - accelerated_networking_enabled = false -> null
+      - applied_dns_servers            = [] -> null
+      - dns_servers                    = [] -> null
+      - id                             = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce" -> null
+      - internal_domain_name_suffix    = "askrv1ltd31e3fwreqdqdeappa.cphx.internal.cloudapp.net" -> null
+      - ip_forwarding_enabled          = false -> null
+      - location                       = "denmarkeast" -> null
+      - mac_address                    = "7C-ED-8D-6A-E1-55" -> null
+      - name                           = "nic-cc-a3-quirce" -> null
+      - private_ip_address             = "10.30.1.4" -> null
+      - private_ip_addresses           = [
+          - "10.30.1.4",
+        ] -> null
+      - resource_group_name            = "rg-cc-a3-quirce" -> null
+      - tags                           = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+      - virtual_machine_id             = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce" -> null
+        # (4 unchanged attributes hidden)
+
+      - ip_configuration {
+          - name                                               = "primary" -> null
+          - primary                                            = true -> null
+          - private_ip_address                                 = "10.30.1.4" -> null
+          - private_ip_address_allocation                      = "Dynamic" -> null
+          - private_ip_address_version                         = "IPv4" -> null
+          - public_ip_address_id                               = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce" -> null
+          - subnet_id                                          = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # azurerm_network_security_group.main will be destroyed
+  - resource "azurerm_network_security_group" "main" {
+      - id                  = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce" -> null
+      - location            = "denmarkeast" -> null
+      - name                = "nsg-cc-a3-quirce" -> null
+      - resource_group_name = "rg-cc-a3-quirce" -> null
+      - security_rule       = [
+          - {
+              - access                                     = "Allow"
+              - destination_address_prefix                 = "*"
+              - destination_address_prefixes               = []
+              - destination_application_security_group_ids = []
+              - destination_port_range                     = "22"
+              - destination_port_ranges                    = []
+              - direction                                  = "Inbound"
+              - name                                       = "allow-ssh"
+              - priority                                   = 1000
+              - protocol                                   = "Tcp"
+              - source_address_prefix                      = "<my-ip>/32"
+              - source_address_prefixes                    = []
+              - source_application_security_group_ids      = []
+              - source_port_range                          = "*"
+              - source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+          - {
+              - access                                     = "Allow"
+              - destination_address_prefix                 = "*"
+              - destination_address_prefixes               = []
+              - destination_application_security_group_ids = []
+              - destination_port_range                     = "80"
+              - destination_port_ranges                    = []
+              - direction                                  = "Inbound"
+              - name                                       = "allow-http"
+              - priority                                   = 1010
+              - protocol                                   = "Tcp"
+              - source_address_prefix                      = "*"
+              - source_address_prefixes                    = []
+              - source_application_security_group_ids      = []
+              - source_port_range                          = "*"
+              - source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+        ] -> null
+      - tags                = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+    }
+
+  # azurerm_public_ip.main will be destroyed
+  - resource "azurerm_public_ip" "main" {
+      - allocation_method       = "Static" -> null
+      - ddos_protection_mode    = "VirtualNetworkInherited" -> null
+      - id                      = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce" -> null
+      - idle_timeout_in_minutes = 4 -> null
+      - ip_address              = "9.205.91.111" -> null
+      - ip_tags                 = {} -> null
+      - ip_version              = "IPv4" -> null
+      - location                = "denmarkeast" -> null
+      - name                    = "pip-cc-a3-quirce" -> null
+      - resource_group_name     = "rg-cc-a3-quirce" -> null
+      - sku                     = "Standard" -> null
+      - sku_tier                = "Regional" -> null
+      - tags                    = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+      - zones                   = [] -> null
+        # (5 unchanged attributes hidden)
+    }
+
+  # azurerm_resource_group.main will be destroyed
+  - resource "azurerm_resource_group" "main" {
+      - id         = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce" -> null
+      - location   = "denmarkeast" -> null
+      - name       = "rg-cc-a3-quirce" -> null
+      - tags       = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # azurerm_subnet.main will be destroyed
+  - resource "azurerm_subnet" "main" {
+      - address_prefixes                              = [
+          - "10.30.1.0/24",
+        ] -> null
+      - default_outbound_access_enabled               = true -> null
+      - id                                            = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web" -> null
+      - name                                          = "snet-web" -> null
+      - private_endpoint_network_policies             = "Disabled" -> null
+      - private_link_service_network_policies_enabled = true -> null
+      - resource_group_name                           = "rg-cc-a3-quirce" -> null
+      - service_endpoint_policy_ids                   = [] -> null
+      - service_endpoints                             = [] -> null
+      - virtual_network_name                          = "vnet-cc-a3-quirce" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # azurerm_subnet_network_security_group_association.main will be destroyed
+  - resource "azurerm_subnet_network_security_group_association" "main" {
+      - id                        = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web" -> null
+      - network_security_group_id = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce" -> null
+      - subnet_id                 = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web" -> null
+    }
+
+  # azurerm_virtual_machine_data_disk_attachment.data will be destroyed
+  - resource "azurerm_virtual_machine_data_disk_attachment" "data" {
+      - caching                   = "ReadWrite" -> null
+      - create_option             = "Attach" -> null
+      - id                        = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce/dataDisks/disk-cc-a3-quirce-data" -> null
+      - lun                       = 0 -> null
+      - managed_disk_id           = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data" -> null
+      - virtual_machine_id        = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce" -> null
+      - write_accelerator_enabled = false -> null
+    }
+
+  # azurerm_virtual_network.main will be destroyed
+  - resource "azurerm_virtual_network" "main" {
+      - address_space                  = [
+          - "10.30.0.0/16",
+        ] -> null
+      - dns_servers                    = [] -> null
+      - flow_timeout_in_minutes        = 0 -> null
+      - guid                           = "ed1a9504-1f73-4e76-96d1-240701900f78" -> null
+      - id                             = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce" -> null
+      - location                       = "denmarkeast" -> null
+      - name                           = "vnet-cc-a3-quirce" -> null
+      - private_endpoint_vnet_policies = "Disabled" -> null
+      - resource_group_name            = "rg-cc-a3-quirce" -> null
+      - subnet                         = [
+          - {
+              - address_prefixes                              = [
+                  - "10.30.1.0/24",
+                ]
+              - default_outbound_access_enabled               = true
+              - delegation                                    = []
+              - id                                            = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web"
+              - name                                          = "snet-web"
+              - private_endpoint_network_policies             = "Disabled"
+              - private_link_service_network_policies_enabled = true
+              - security_group                                = "/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce"
+              - service_endpoint_policy_ids                   = []
+              - service_endpoints                             = []
+                # (1 unchanged attribute hidden)
+            },
+        ] -> null
+      - tags                           = {
+          - "assignment" = "3"
+          - "course"     = "cloud-computing"
+          - "managed-by" = "terraform"
+          - "owner"      = "quirce"
+        } -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # local_file.inventory will be destroyed
+  - resource "local_file" "inventory" {
+      - content              = <<-EOT
+            # Generated by Terraform from terraform/inventory.tftpl. Do not edit: run `terraform apply`.
+            [web]
+            app ansible_host=9.205.91.111
+            
+            [web:vars]
+            ansible_user=azureuser
+            ansible_ssh_private_key_file=/home/ubuntu/.ssh/cc-a3
+            ansible_python_interpreter=/usr/bin/python3
+            data_disk_lun=0
+        EOT -> null
+      - content_base64sha256 = "djkrGRUPKKDo60NqkUfr7gIorhNR97E+8K9xLZOP7gg=" -> null
+      - content_base64sha512 = "DAKyNwEcdX4w0bV3RKyuuS+jKDmMbJznCXao7ybwOowgh1Sp0kDbqos5cLCESV1qmb/F9olcP02kIu9dq6BT/g==" -> null
+      - content_md5          = "5210948fe3225577095d2bca63e507f4" -> null
+      - content_sha1         = "680bab02a21fdf31f753a7e290757d0890d651d5" -> null
+      - content_sha256       = "76392b19150f28a0e8eb436a9147ebee0228ae1351f7b13ef0af712d938fee08" -> null
+      - content_sha512       = "0c02b237011c757e30d1b57744acaeb92fa328398c6c9ce70976a8ef26f03a8c208754a9d240dbaa8b3970b084495d6a99bfc5f6895c3f4da422ef5daba053fe" -> null
+      - directory_permission = "0777" -> null
+      - file_permission      = "0644" -> null
+      - filename             = "./../ansible/inventory.ini" -> null
+      - id                   = "680bab02a21fdf31f753a7e290757d0890d651d5" -> null
+    }
+
+Plan: 0 to add, 0 to change, 11 to destroy.
+
+Changes to Outputs:
+  - app_url        = "http://9.205.91.111/" -> null
+  - public_ip      = "9.205.91.111" -> null
+  - resource_group = "rg-cc-a3-quirce" -> null
+  - ssh            = "ssh -i ~/.ssh/cc-a3 azureuser@9.205.91.111" -> null
+local_file.inventory: Destroying... [id=680bab02a21fdf31f753a7e290757d0890d651d5]
 local_file.inventory: Destruction complete after 0s
-azurerm_subnet_network_security_group_association.main: Destruction complete after 4s
-azurerm_virtual_machine_data_disk_attachment.data: Destruction complete after 7s
+azurerm_subnet_network_security_group_association.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_virtual_machine_data_disk_attachment.data: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce/dataDisks/disk-cc-a3-quirce-data]
+azurerm_subnet_network_security_group_association.main: Destruction complete after 5s
+azurerm_network_security_group.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce]
+azurerm_virtual_machine_data_disk_attachment.data: Destruction complete after 6s
+azurerm_linux_virtual_machine.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce]
+azurerm_managed_disk.data: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data]
+azurerm_network_security_group.main: Still destroying... [id=/subscriptions/<subscription-id>/...networkSecurityGroups/nsg-cc-a3-quirce, 00m10s elapsed]
+azurerm_linux_virtual_machine.main: Still destroying... [id=/subscriptions/<subscription-id>/...ompute/virtualMachines/vm-cc-a3-quirce, 00m10s elapsed]
+azurerm_managed_disk.data: Still destroying... [id=/subscriptions/<subscription-id>/...t.Compute/disks/disk-cc-a3-quirce-data, 00m10s elapsed]
 azurerm_network_security_group.main: Destruction complete after 11s
 azurerm_managed_disk.data: Destruction complete after 11s
-azurerm_linux_virtual_machine.main: Destruction complete after 33s
+azurerm_linux_virtual_machine.main: Still destroying... [id=/subscriptions/<subscription-id>/...ompute/virtualMachines/vm-cc-a3-quirce, 00m20s elapsed]
+azurerm_linux_virtual_machine.main: Destruction complete after 22s
+azurerm_network_interface.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce]
+azurerm_network_interface.main: Still destroying... [id=/subscriptions/<subscription-id>/...ork/networkInterfaces/nic-cc-a3-quirce, 00m10s elapsed]
 azurerm_network_interface.main: Destruction complete after 11s
-azurerm_public_ip.main: Destruction complete after 11s
-azurerm_subnet.main: Destruction complete after 11s
-azurerm_virtual_network.main: Destruction complete after 13s
+azurerm_public_ip.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce]
+azurerm_subnet.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_subnet.main: Still destroying... [id=/subscriptions/<subscription-id>/...rks/vnet-cc-a3-quirce/subnets/snet-web, 00m10s elapsed]
+azurerm_public_ip.main: Still destroying... [id=/subscriptions/<subscription-id>/...ork/publicIPAddresses/pip-cc-a3-quirce, 00m10s elapsed]
+azurerm_subnet.main: Destruction complete after 10s
+azurerm_virtual_network.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce]
+azurerm_public_ip.main: Destruction complete after 10s
+azurerm_virtual_network.main: Still destroying... [id=/subscriptions/<subscription-id>/...work/virtualNetworks/vnet-cc-a3-quirce, 00m10s elapsed]
+azurerm_virtual_network.main: Destruction complete after 11s
+azurerm_resource_group.main: Destroying... [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce]
+azurerm_resource_group.main: Still destroying... [id=/subscriptions/<subscription-id>/...f995b62/resourceGroups/rg-cc-a3-quirce, 00m10s elapsed]
+azurerm_resource_group.main: Still destroying... [id=/subscriptions/<subscription-id>/...f995b62/resourceGroups/rg-cc-a3-quirce, 00m20s elapsed]
 azurerm_resource_group.main: Destruction complete after 21s
+
 Destroy complete! Resources: 11 destroyed.
+
 $ az group exists -n rg-cc-a3-quirce
 false

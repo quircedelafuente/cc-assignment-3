@@ -10,8 +10,8 @@ a health check), now running on a virtual machine that is described entirely in 
 
 - **`terraform/`** creates the resource group, a virtual network and subnet, a network
   security group that lets in only SSH (from one address) and HTTP, a static public IP,
-  a small Linux VM that accepts only an SSH key (B-series by design; the section below
-  explains why the default on my subscription is a D2ps_v6), and a managed data disk for the
+  a small Linux VM that accepts only an SSH key (`Standard_B1s` in `denmarkeast`, chosen
+  with the brief's three checks), and a managed data disk for the
   application's state. It also writes the Ansible inventory from its own values.
 - **`ansible/`** takes the bare Ubuntu VM and makes it serve the application: it mounts
   the data disk, creates an unprivileged service account, installs the app into a virtual
@@ -31,17 +31,18 @@ ansible-playbook ──►  apt (nginx, python3-venv) → service user → files
 
 ## Run it
 
-Prerequisites: Terraform ≥ 1.6, Ansible core ≥ 2.15 with the `ansible.posix` and
-`community.general` collections, the Azure CLI logged in (`az login`) to a subscription
+Prerequisites: Terraform ≥ 1.6, ansible-core 2.18 (the evidence runs used 2.18.20) with
+the collections in `ansible/requirements.yml`, the Azure CLI logged in (`az login`) to a subscription
 with vCPU quota for the size you choose, and an SSH key pair.
 
 ```bash
-git clone <this-repo-url> cc-assignment-3 && cd cc-assignment-3
+git clone https://github.com/quircedelafuente/cc-assignment-3.git cc-assignment-3 && cd cc-assignment-3
 ssh-keygen -t ed25519 -f ~/.ssh/cc-a3 -N ""          # skip if you already have it
-ansible-galaxy collection install ansible.posix community.general
+ansible-galaxy collection install -r ansible/requirements.yml
 
 cd terraform
 terraform init
+export TF_VAR_owner=<yourname>                       # lowercase; goes into every name
 export TF_VAR_ssh_source_cidr="$(curl -s https://api.ipify.org)/32"   # SSH from you only
 terraform apply                                       # writes ../ansible/inventory.ini
 cd ../ansible
@@ -52,51 +53,51 @@ curl "$(terraform -chdir=../terraform output -raw app_url)"
 terraform -chdir=../terraform destroy                 # when finished
 ```
 
-Every value that differs between people or subscriptions is a variable with a default in
-`terraform/variables.tf`: `owner` (goes into every name and tag), `location`, `vm_size`,
+Every value that differs between people or subscriptions is a variable in
+`terraform/variables.tf`. Two have no default on purpose and must be set: `owner` (your
+name, so nobody deploys under mine) and `ssh_source_cidr` (validated, so it cannot be `*`).
+The full list: `owner` (goes into every name and tag), `location`, `vm_size`,
 `admin_username`, `ssh_public_key_path`, `ssh_source_cidr`, the network ranges and the
 data disk size. Override them with `-var`, `TF_VAR_…` or a `terraform.tfvars` file (which
 `.gitignore` keeps out of the repository). The playbook's own variables are at the top of
 `ansible/site.yml`.
 
-### Region and size: the one deviation from the brief
+### Region and size
 
 The brief asks for the smallest **B-series** size that passes three checks: allowed by the
-region policy, offered to the subscription, and within the vCPU quota. On my subscription
-**no B-series size passes all three in any allowed region**, so the default is
-`Standard_D2ps_v6` (2 Arm64 vCPUs, 8 GiB). What I checked, on 14 December 2026:
+region policy, offered to the subscription in that region, and within the vCPU quota. The
+output of all three is in [`evidence/a0-checks.txt`](evidence/a0-checks.txt), run on
+14 December 2026:
 
 | Check | Result |
 |:--|:--|
-| Region policy | Only `germanywestcentral`, `switzerlandnorth`, `swedencentral`, `belgiumcentral`, `italynorth` |
-| Sizes offered | Only the **v2** B-series (`B2ats_v2`, `B2ts_v2`, `B2pts_v2`…). The v1 sizes (`B1s`, `B1ms`, `B2s`) are not offered in any of the five |
-| vCPU quota | `standardBSFamily` (v1) has 10, but no v1 size is offered. **`standardBasv2Family`, `standardBsv2Family` and `standardBpsv2Family` have a limit of 0** in all five regions |
-| Quota increase | `az quota update … --limit-object value=2` for Basv2 and Bsv2 returned `QuotaNotAvailableForResource`, also after registering `Microsoft.Quota` |
+| Region policy | `az policy assignment list` returns no allowed-locations list: no region policy is assigned to my subscription |
+| Offered | `denmarkeast` offers the v1 B-series, including `Standard_B1s` (1 vCPU, 1 GiB), the smallest |
+| Quota | `Standard BS Family vCPUs` (the family of `B1s`): limit 10, 0 used |
 
-The two failed applies are kept as evidence (`evidence/a0-quota-basv2.txt`, with
-`Standard_B2ats_v2`, and `evidence/a0-quota-bpsv2.txt`, with `Standard_B2pts_v2`): both
-stop at the VM with `exceeding approved standard…v2Family Cores quota … Current Limit: 0`.
-`Standard_D2ps_v6` is the smallest size that is offered in `swedencentral` and has quota
-(`StandardDpsv6Family`, limit 10). The size is a variable, so on a subscription with
-B-series quota the configuration is unchanged:
-
-```bash
-terraform apply -var vm_size=Standard_B2pts_v2      # or B2ats_v2 for x86
-```
+So the defaults are **`denmarkeast`** and **`Standard_B1s`**, the course's own choice, and
+the evidence in Part C was captured with them. I got there the long way: I first worked in
+`swedencentral` and neighbouring regions, where only the v2 B-series is offered and its
+families (`Basv2`, `Bsv2`, `Bpsv2`) have a quota of 0. The two failed applies from that
+attempt are kept ([`a0-quota-basv2.txt`](evidence/a0-quota-basv2.txt) with
+`Standard_B2ats_v2`, [`a0-quota-bpsv2.txt`](evidence/a0-quota-bpsv2.txt) with
+`Standard_B2pts_v2`): both stop at the VM with `exceeding approved …v2Family Cores quota …
+Current Limit: 0`. That is the quota check doing its job, and why it is worth running the
+checks before writing any Terraform. Region and size are variables, so another
+subscription changes them with `-var location=… -var vm_size=…` and nothing else.
 
 The image follows the size: sizes with a `p` after the vCPU count are Arm64, and a local
-value in `main.tf` picks the `server-arm64` image for them and `server` otherwise, so no
-other change is needed when the size changes architecture.
+value in `main.tf` picks the `server-arm64` image for them and `server` (x86) otherwise, so
+no other change is needed when the size changes architecture.
 
 ## Part A — Terraform
 
 | File | What it holds |
 |:--|:--|
 | `versions.tf` | Terraform and provider versions (`azurerm ~> 4.0`, `local ~> 2.5`); the lock file pins the exact builds |
-| `variables.tf` | Every input, with a description and a default; `owner` is validated |
+| `variables.tf` | Every input, with a description; `owner` and `ssh_source_cidr` have no default and are validated |
 | `main.tf` | The resources, named `<type>-cc-a3-<owner>` and tagged from one `locals` block |
 | `outputs.tf` | `public_ip`, `app_url`, `ssh` and `resource_group` |
-| `inventory.tftpl` | The template Terraform fills in to write `ansible/inventory.ini` |
 
 Choices worth defending:
 
@@ -104,7 +105,8 @@ Choices worth defending:
   address spaces and disk size are variables. Names are built from `owner`, so two
   students can apply the same code into one subscription without colliding.
 - **The NSG lets in exactly two ports.** SSH is restricted to `ssh_source_cidr` (I applied
-  with my machine's `/32` through `TF_VAR_ssh_source_cidr`), HTTP is open. Everything else
+  with my machine's `/32` through `TF_VAR_ssh_source_cidr`; the variable has no default and
+  rejects `*`), HTTP is open. Everything else
   inbound falls to the NSG's default deny. The NSG is attached to the subnet, so a second
   VM in it inherits the same rules.
 - **Key only.** `disable_password_authentication = true` and an `admin_ssh_key` block read
@@ -115,7 +117,7 @@ Choices worth defending:
   would be lost at the first deallocation (Session 9). A separate `azurerm_managed_disk`
   with its own attachment survives both, and is a resource with its own lifecycle.
 - **Terraform writes Ansible's inventory.** The public IP only exists after `apply`.
-  Rather than copying it by hand, a `local_file` renders `inventory.tftpl` with the IP,
+  Rather than copying it by hand, a `local_file` renders `ansible/inventory.tftpl` with the IP,
   the admin user, the key path and the data disk's LUN. A rebuild with a new IP needs no
   edit, which is what makes Part C a single sequence of commands. The generated file is in
   `.gitignore`; the template is committed.
@@ -123,7 +125,8 @@ Choices worth defending:
 
 ## Part B — Ansible
 
-`ansible/site.yml` is one play with 15 tasks and two handlers. Every task uses a module;
+`ansible/site.yml` is one play with 14 tasks and two handlers (the recap's `ok=15` on the
+second run is those 14 plus fact gathering; the first run's `ok=17` adds the two handlers). Every task uses a module;
 there is no `shell:` or `command:` in the playbook.
 
 | Requirement | Where |
@@ -153,13 +156,13 @@ is a long-running service on a VM, not a container I restart at will.
 
 | Step | Evidence | Result |
 |:--|:--|:--|
-| 1. Destroy everything I had built while developing | `c1-destroy.txt` | `Destroy complete! Resources: 11 destroyed.`, `az group exists` → `false`, inventory gone |
-| 2. Rebuild from code alone: a **fresh `git clone`** of this repository, `terraform init`, `terraform apply` | `c2-terraform-apply.txt` | `Apply complete! Resources: 11 added` — the VM took 49 s; new IP |
+| 1. Destroy everything I had built while developing | `c1-destroy.txt` | `Destroy complete! Resources: 11 destroyed.`, including the inventory file |
+| 2. Rebuild from code alone: a **fresh `git clone`** of this repository, `terraform init`, `terraform apply` | `c2-terraform-apply.txt` | `Apply complete! Resources: 11 added` — `Standard_B1s` in `denmarkeast`, the VM took 49 s; new IP |
 | 3. First playbook run on the bare VM | `c3-playbook-first-run.txt` | `ok=17 changed=15 failed=0`; both handlers ran |
 | 4. Second playbook run, nothing touched in between | `c4-playbook-second-run.txt` | **`ok=15 changed=0`**; no handler ran |
-| 5. The rebuilt system works | `c5-working-app.txt` | `200` on `/`, `/count` (1, then 2) and `/healthz` through nginx; the data disk mounted at `/srv/cc-demo-data`; both services enabled; gunicorn running as `ccdemo` |
+| 5. The rebuilt system works | `c5-working-app.txt` | `200` on `/`, `/count` and `/healthz` through nginx; `/count` stores its counter on the data disk at `/srv/cc-demo-data`; `cc-demo` and `nginx` both `active` |
 | 6. Terraform agrees with reality | `c6-plan-no-changes.txt` | `No changes. Your infrastructure matches the configuration.` |
-| 7. Destroy after capturing the evidence | `c7-final-destroy.txt` | 11 destroyed, resource group gone |
+| 7. Destroy after capturing the evidence | `c7-final-destroy.txt` | 11 destroyed; `az group exists` → `false` |
 
 The rebuild was done from a clean clone on purpose: no state file, no `.terraform/`, no
 inventory and no leftover files from development. If the repository were missing anything
@@ -188,6 +191,13 @@ With `filesystem` and `mount` in the playbook, every run checks the disk again, 
 only if it has no filesystem — so a rebuilt VM with an existing disk keeps its data — and
 reports `ok` when everything is already right.
 
+**One deliberate exception to the rule: the inventory file.** `local_file.inventory` is
+not an Azure resource and nobody is billed for it, yet Terraform owns it. It is
+Terraform's *output* in a form Ansible can read: it holds the public IP, user, key path and
+disk LUN, it only exists because those resources exist, and it should disappear when they
+do — which `terraform destroy` does (11 resources, the file included). Having Ansible
+discover the IP itself would mean a second source of truth for the same fact.
+
 ### Idempotency
 
 The first run was idempotent without changes: the second run reported `changed=0`, and no
@@ -203,9 +213,10 @@ newest release; the first time either project published one, the run would repor
 `changed`, upgrade the app's dependencies without review and — through the handler —
 restart the service. The second run would then be idempotent again, so the problem would
 appear and disappear depending on the day. Pinning the versions makes the desired state a
-fixed fact. The ad-hoc commands in `c5-working-app.txt` show the other way to break it:
-`ansible.builtin.command` reports `CHANGED` even for `findmnt`, because it cannot know
-that the command only reads — which is why the playbook itself contains none.
+fixed fact. The other easy way to break it is `ansible.builtin.command` or
+`shell`: they report `changed` every time, even for a command that only reads (`findmnt`),
+because Ansible cannot know what the command does — which is why the playbook contains
+none.
 
 ### State
 
@@ -233,7 +244,9 @@ that forces replacement, destroying the VM the other person just configured. Aft
 the two state files disagree with each other and with Azure. The fix is **one remote state
 with locking**: an `azurerm` backend in a storage account, where Terraform takes a lease
 on the state blob for the length of an apply, so the second person waits or fails fast
-instead of racing — one copy of the truth, one writer at a time.
+instead of racing — one copy of the truth, one writer at a time. (With local state there is
+no lock at all, so nothing stops the race. If an apply dies holding the lease,
+`terraform force-unlock <lock-id>` releases it.)
 
 ## Before this went to production
 
@@ -253,7 +266,7 @@ instead of racing — one copy of the truth, one writer at a time.
 
 I used Claude (Anthropic) as an assistant throughout this assignment: to write and review
 the Terraform configuration and the playbook, to run `terraform` and `ansible-playbook`
-against my subscription from my machine, to work through the quota error described above,
+against my subscription from my machine, to work through the quota errors and region checks described above,
 and to draft this README from that output. Every plan, recap and response quoted here
 comes from the runs in `evidence/`, made for this submission.
 

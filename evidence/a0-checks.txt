@@ -1,0 +1,88 @@
+# The three checks from the brief (policy, offer, quota), run on 14 Dec 2026.
+# Result: Standard_B1s in denmarkeast passes all three, and is the default in variables.tf.
+
+$ az vm list-skus -l denmarkeast --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+Standard_B12ms Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16ms Standard_B16s_v2 Standard_B1ls Standard_B1ms Standard_B1s Standard_B20ms Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2ms Standard_B2s Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4ms Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8ms Standard_B8s_v2 
+
+$ az vm list-usage -l denmarkeast -o table | grep -iE "Standard B|Total Regional|DPSv6|Dplsv6"
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               10
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               0
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10
+# Standard_B1s is in the BS family (v1): limit 10 vCPUs, 0 used. The B v2 families are 0 here too.
+
+# The same checks in the regions I tried first (swedencentral and its neighbours): the B v2
+# sizes are offered but their families have a quota of 0, which is why the two applies in
+# a0-quota-*.txt failed.
+
+$ az policy assignment list --disable-scope-strict-match --query "[].parameters.listOfAllowedLocations.value" -o tsv
+# (no output: no allowed-locations policy is assigned to this subscription)
+
+$ az vm list-skus -l germanywestcentral --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+
+
+$ az vm list-skus -l switzerlandnorth --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16s_v2 Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8s_v2 
+
+$ az vm list-skus -l swedencentral --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16pls_v2 Standard_B16ps_v2 Standard_B16s_v2 Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2pls_v2 Standard_B2ps_v2 Standard_B2pts_v2 Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4pls_v2 Standard_B4ps_v2 Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8pls_v2 Standard_B8ps_v2 Standard_B8s_v2 
+
+$ az vm list-skus -l belgiumcentral --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16s_v2 Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8s_v2 
+
+$ az vm list-skus -l italynorth --resource-type virtualMachines --query "[?starts_with(name,'Standard_B') && length(restrictions)==\`0\`].name" -o tsv | sort | tr '\n' ' '
+Standard_B16als_v2 Standard_B16as_v2 Standard_B16ls_v2 Standard_B16s_v2 Standard_B2als_v2 Standard_B2as_v2 Standard_B2ats_v2 Standard_B2ls_v2 Standard_B2s_v2 Standard_B2ts_v2 Standard_B32als_v2 Standard_B32as_v2 Standard_B32ls_v2 Standard_B32s_v2 Standard_B4als_v2 Standard_B4as_v2 Standard_B4ls_v2 Standard_B4s_v2 Standard_B8als_v2 Standard_B8as_v2 Standard_B8ls_v2 Standard_B8s_v2 
+
+$ az vm list-usage -l swedencentral -o table | grep -iE 'Standard B|Dpsv6|Dplsv6|Total Regional'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               10
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               0
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10
+
+$ az vm list-usage -l germanywestcentral -o table | grep -iE 'Standard B|Dpsv6|Dplsv6|Total Regional'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               12
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               2
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10
+
+$ az vm list-usage -l switzerlandnorth -o table | grep -iE 'Standard B|Dpsv6|Dplsv6|Total Regional'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               10
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               0
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10
+
+$ az vm list-usage -l belgiumcentral -o table | grep -iE 'Standard B|Dpsv6|Dplsv6|Total Regional'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               10
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               0
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10
+
+$ az vm list-usage -l italynorth -o table | grep -iE 'Standard B|Dpsv6|Dplsv6|Total Regional'
+Total Regional Low-priority vCPUs            0               3
+Total Regional vCPUs                         0               10
+Standard BS Family vCPUs                     0               10
+Standard Basv2 Family vCPUs                  0               0
+Standard Bsv2 Family vCPUs                   0               0
+Standard Bpsv2 Family vCPUs                  0               0
+Standard Dplsv6 Family vCPUs                 0               10
+Standard Dpsv6 Family vCPUs                  0               10

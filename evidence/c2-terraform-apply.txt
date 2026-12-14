@@ -1,9 +1,11 @@
-$ git clone <repo> && cd terraform   # fresh clone at 494971b, no state, no .terraform/
+$ git clone https://github.com/quircedelafuente/cc-assignment-3.git && cd cc-assignment-3/terraform   # fresh clone at 04d1708, no state, no .terraform/
+$ export TF_VAR_owner=quirce
+$ export TF_VAR_ssh_source_cidr="<my-ip>/32"
 $ terraform init
-- Installing hashicorp/local v2.9.1...
-- Installed hashicorp/local v2.9.1 (signed by HashiCorp)
 - Installing hashicorp/azurerm v4.81.0...
 - Installed hashicorp/azurerm v4.81.0 (signed by HashiCorp)
+- Installing hashicorp/local v2.9.1...
+- Installed hashicorp/local v2.9.1 (signed by HashiCorp)
 Terraform has been successfully initialized!
 
 $ terraform apply -auto-approve
@@ -24,7 +26,7 @@ Terraform will perform the following actions:
       + disk_controller_type                                   = (known after apply)
       + extensions_time_budget                                 = "PT1H30M"
       + id                                                     = (known after apply)
-      + location                                               = "swedencentral"
+      + location                                               = "denmarkeast"
       + max_bid_price                                          = -1
       + name                                                   = "vm-cc-a3-quirce"
       + network_interface_ids                                  = (known after apply)
@@ -39,7 +41,7 @@ Terraform will perform the following actions:
       + public_ip_address                                      = (known after apply)
       + public_ip_addresses                                    = (known after apply)
       + resource_group_name                                    = "rg-cc-a3-quirce"
-      + size                                                   = "Standard_D2ps_v6"
+      + size                                                   = "Standard_B1s"
       + tags                                                   = {
           + "assignment" = "3"
           + "course"     = "cloud-computing"
@@ -68,7 +70,7 @@ Terraform will perform the following actions:
       + source_image_reference {
           + offer     = "ubuntu-24_04-lts"
           + publisher = "Canonical"
-          + sku       = "server-arm64"
+          + sku       = "server"
           + version   = "latest"
         }
 
@@ -84,7 +86,7 @@ Terraform will perform the following actions:
       + disk_mbps_read_write              = (known after apply)
       + disk_size_gb                      = 4
       + id                                = (known after apply)
-      + location                          = "swedencentral"
+      + location                          = "denmarkeast"
       + logical_sector_size               = (known after apply)
       + max_shares                        = (known after apply)
       + name                              = "disk-cc-a3-quirce-data"
@@ -111,7 +113,7 @@ Terraform will perform the following actions:
       + id                             = (known after apply)
       + internal_domain_name_suffix    = (known after apply)
       + ip_forwarding_enabled          = false
-      + location                       = "swedencentral"
+      + location                       = "denmarkeast"
       + mac_address                    = (known after apply)
       + name                           = "nic-cc-a3-quirce"
       + private_ip_address             = (known after apply)
@@ -140,7 +142,7 @@ Terraform will perform the following actions:
   # azurerm_network_security_group.main will be created
   + resource "azurerm_network_security_group" "main" {
       + id                  = (known after apply)
-      + location            = "swedencentral"
+      + location            = "denmarkeast"
       + name                = "nsg-cc-a3-quirce"
       + resource_group_name = "rg-cc-a3-quirce"
       + security_rule       = [
@@ -155,7 +157,7 @@ Terraform will perform the following actions:
               + name                                       = "allow-ssh"
               + priority                                   = 1000
               + protocol                                   = "Tcp"
-              + source_address_prefix                      = "79.72.55.161/32"
+              + source_address_prefix                      = "<my-ip>/32"
               + source_address_prefixes                    = []
               + source_application_security_group_ids      = []
               + source_port_range                          = "*"
@@ -198,7 +200,7 @@ Terraform will perform the following actions:
       + idle_timeout_in_minutes = 4
       + ip_address              = (known after apply)
       + ip_version              = "IPv4"
-      + location                = "swedencentral"
+      + location                = "denmarkeast"
       + name                    = "pip-cc-a3-quirce"
       + resource_group_name     = "rg-cc-a3-quirce"
       + sku                     = "Standard"
@@ -214,7 +216,7 @@ Terraform will perform the following actions:
   # azurerm_resource_group.main will be created
   + resource "azurerm_resource_group" "main" {
       + id       = (known after apply)
-      + location = "swedencentral"
+      + location = "denmarkeast"
       + name     = "rg-cc-a3-quirce"
       + tags     = {
           + "assignment" = "3"
@@ -264,7 +266,7 @@ Terraform will perform the following actions:
       + dns_servers                    = (known after apply)
       + guid                           = (known after apply)
       + id                             = (known after apply)
-      + location                       = "swedencentral"
+      + location                       = "denmarkeast"
       + name                           = "vnet-cc-a3-quirce"
       + private_endpoint_vnet_policies = "Disabled"
       + resource_group_name            = "rg-cc-a3-quirce"
@@ -302,37 +304,37 @@ Changes to Outputs:
 azurerm_resource_group.main: Creating...
 azurerm_resource_group.main: Still creating... [00m10s elapsed]
 azurerm_resource_group.main: Still creating... [00m20s elapsed]
-azurerm_resource_group.main: Creation complete after 23s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce]
-azurerm_virtual_network.main: Creating...
-azurerm_public_ip.main: Creating...
-azurerm_network_security_group.main: Creating...
+azurerm_resource_group.main: Creation complete after 23s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce]
 azurerm_managed_disk.data: Creating...
-azurerm_public_ip.main: Creation complete after 3s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce]
-azurerm_network_security_group.main: Creation complete after 4s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce]
-azurerm_managed_disk.data: Creation complete after 5s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data]
-azurerm_virtual_network.main: Creation complete after 6s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce]
+azurerm_public_ip.main: Creating...
+azurerm_virtual_network.main: Creating...
+azurerm_network_security_group.main: Creating...
+azurerm_network_security_group.main: Creation complete after 3s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce]
+azurerm_public_ip.main: Creation complete after 3s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce]
+azurerm_managed_disk.data: Creation complete after 4s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data]
+azurerm_virtual_network.main: Creation complete after 5s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce]
 azurerm_subnet.main: Creating...
-azurerm_subnet.main: Creation complete after 5s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_subnet.main: Creation complete after 5s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
 azurerm_subnet_network_security_group_association.main: Creating...
 azurerm_network_interface.main: Creating...
-azurerm_subnet_network_security_group_association.main: Creation complete after 5s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
-azurerm_network_interface.main: Creation complete after 7s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce]
+azurerm_subnet_network_security_group_association.main: Creation complete after 5s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_network_interface.main: Creation complete after 7s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce]
 azurerm_linux_virtual_machine.main: Creating...
 azurerm_linux_virtual_machine.main: Still creating... [00m10s elapsed]
 azurerm_linux_virtual_machine.main: Still creating... [00m20s elapsed]
 azurerm_linux_virtual_machine.main: Still creating... [00m30s elapsed]
 azurerm_linux_virtual_machine.main: Still creating... [00m40s elapsed]
-azurerm_linux_virtual_machine.main: Creation complete after 49s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce]
+azurerm_linux_virtual_machine.main: Creation complete after 49s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce]
 azurerm_virtual_machine_data_disk_attachment.data: Creating...
-azurerm_virtual_machine_data_disk_attachment.data: Creation complete after 6s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce/dataDisks/disk-cc-a3-quirce-data]
+azurerm_virtual_machine_data_disk_attachment.data: Creation complete after 6s [id=/subscriptions/<subscription-id>/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/virtualMachines/vm-cc-a3-quirce/dataDisks/disk-cc-a3-quirce-data]
 local_file.inventory: Creating...
-local_file.inventory: Creation complete after 0s [id=1594adf0c16c6f1a119cda61380bf2489d23eff8]
+local_file.inventory: Creation complete after 0s [id=680bab02a21fdf31f753a7e290757d0890d651d5]
 
 Apply complete! Resources: 11 added, 0 changed, 0 destroyed.
 
 Outputs:
 
-app_url = "http://135.225.37.183/"
-public_ip = "135.225.37.183"
+app_url = "http://9.205.91.111/"
+public_ip = "9.205.91.111"
 resource_group = "rg-cc-a3-quirce"
-ssh = "ssh -i ~/.ssh/cc-a3 azureuser@135.225.37.183"
+ssh = "ssh -i ~/.ssh/cc-a3 azureuser@9.205.91.111"
