@@ -1,0 +1,61 @@
+$ ansible-playbook site.yml   # first run on the rebuilt VM
+[WARNING]: Collection community.general does not support Ansible version
+2.18.20
+
+PLAY [Turn a bare Ubuntu VM into the cc-demo web service] **********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [app]
+
+TASK [Install system packages] *************************************************
+changed: [app]
+
+TASK [Create the unprivileged account the service runs as] *********************
+changed: [app]
+
+TASK [Put a filesystem on the data disk, only if it has none] ******************
+changed: [app]
+
+TASK [Mount the data disk now and on every boot] *******************************
+changed: [app]
+
+TASK [Give the service account the data directory] *****************************
+changed: [app]
+
+TASK [Create the application directory] ****************************************
+changed: [app]
+
+TASK [Copy the application code] ***********************************************
+changed: [app]
+
+TASK [Install pinned Python dependencies into a virtual environment] ***********
+changed: [app]
+
+TASK [Write the application's environment file] ********************************
+changed: [app]
+
+TASK [Install the systemd unit] ************************************************
+changed: [app]
+
+TASK [Keep the application running, now and after a reboot] ********************
+changed: [app]
+
+TASK [Write the nginx site that proxies to the application] ********************
+changed: [app]
+
+TASK [Enable our site and disable the default one] *****************************
+changed: [app] => (item={'name': 'cc-demo', 'src': '/etc/nginx/sites-available/cc-demo', 'state': 'link'})
+changed: [app] => (item={'name': 'default', 'state': 'absent'})
+
+TASK [Keep nginx running, now and after a reboot] ******************************
+ok: [app]
+
+RUNNING HANDLER [Restart the application] **************************************
+changed: [app]
+
+RUNNING HANDLER [Reload nginx] *************************************************
+changed: [app]
+
+PLAY RECAP *********************************************************************
+app                        : ok=17   changed=15   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

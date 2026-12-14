@@ -1,0 +1,63 @@
+$ curl -sS -i http://135.225.37.183/
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 18:14:33 GMT
+Content-Type: application/json
+Content-Length: 104
+Connection: keep-alive
+X-Served-By: vm-cc-a3-quirce
+
+{"greeting":"Hello from a VM that Terraform built and Ansible configured","hostname":"vm-cc-a3-quirce"}
+
+
+$ curl -sS -i http://135.225.37.183/count
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 18:14:33 GMT
+Content-Type: application/json
+Content-Length: 57
+Connection: keep-alive
+X-Served-By: vm-cc-a3-quirce
+
+{"count":1,"stored_in":"/srv/cc-demo-data/counter.json"}
+
+
+$ curl -sS -i http://135.225.37.183/count
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 18:14:34 GMT
+Content-Type: application/json
+Content-Length: 57
+Connection: keep-alive
+X-Served-By: vm-cc-a3-quirce
+
+{"count":2,"stored_in":"/srv/cc-demo-data/counter.json"}
+
+
+$ curl -sS -i http://135.225.37.183/healthz
+HTTP/1.1 200 OK
+Server: nginx/1.24.0 (Ubuntu)
+Date: Mon, 14 Dec 2026 18:14:34 GMT
+Content-Type: application/json
+Content-Length: 16
+Connection: keep-alive
+X-Served-By: vm-cc-a3-quirce
+
+{"status":"ok"}
+
+
+# The counter lives on the managed data disk, mounted by Ansible:
+$ ansible web -m ansible.builtin.command -a "findmnt -no SOURCE,TARGET,FSTYPE /srv/cc-demo-data"
+app | CHANGED | rc=0 >>
+/dev/sdb /srv/cc-demo-data ext4
+
+$ ansible web -b -m ansible.builtin.command -a "systemctl is-enabled cc-demo nginx"
+app | CHANGED | rc=0 >>
+enabled
+enabled
+
+$ ansible web -m ansible.builtin.command -a "ps -o user=,args= -C gunicorn"
+app | CHANGED | rc=0 >>
+ccdemo   /opt/cc-demo/venv/bin/python3 /opt/cc-demo/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+ccdemo   /opt/cc-demo/venv/bin/python3 /opt/cc-demo/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+ccdemo   /opt/cc-demo/venv/bin/python3 /opt/cc-demo/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app

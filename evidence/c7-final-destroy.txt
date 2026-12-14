@@ -1,0 +1,15 @@
+$ terraform destroy -auto-approve   # after capturing the evidence
+local_file.inventory: Destruction complete after 0s
+azurerm_subnet_network_security_group_association.main: Destruction complete after 4s
+azurerm_virtual_machine_data_disk_attachment.data: Destruction complete after 7s
+azurerm_network_security_group.main: Destruction complete after 11s
+azurerm_managed_disk.data: Destruction complete after 11s
+azurerm_linux_virtual_machine.main: Destruction complete after 33s
+azurerm_network_interface.main: Destruction complete after 11s
+azurerm_public_ip.main: Destruction complete after 11s
+azurerm_subnet.main: Destruction complete after 11s
+azurerm_virtual_network.main: Destruction complete after 13s
+azurerm_resource_group.main: Destruction complete after 21s
+Destroy complete! Resources: 11 destroyed.
+$ az group exists -n rg-cc-a3-quirce
+false

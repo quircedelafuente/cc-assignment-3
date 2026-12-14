@@ -1,0 +1,55 @@
+$ ansible-playbook site.yml   # second run, nothing touched in between
+[WARNING]: Collection community.general does not support Ansible version
+2.18.20
+
+PLAY [Turn a bare Ubuntu VM into the cc-demo web service] **********************
+
+TASK [Gathering Facts] *********************************************************
+ok: [app]
+
+TASK [Install system packages] *************************************************
+ok: [app]
+
+TASK [Create the unprivileged account the service runs as] *********************
+ok: [app]
+
+TASK [Put a filesystem on the data disk, only if it has none] ******************
+ok: [app]
+
+TASK [Mount the data disk now and on every boot] *******************************
+ok: [app]
+
+TASK [Give the service account the data directory] *****************************
+ok: [app]
+
+TASK [Create the application directory] ****************************************
+ok: [app]
+
+TASK [Copy the application code] ***********************************************
+ok: [app]
+
+TASK [Install pinned Python dependencies into a virtual environment] ***********
+ok: [app]
+
+TASK [Write the application's environment file] ********************************
+ok: [app]
+
+TASK [Install the systemd unit] ************************************************
+ok: [app]
+
+TASK [Keep the application running, now and after a reboot] ********************
+ok: [app]
+
+TASK [Write the nginx site that proxies to the application] ********************
+ok: [app]
+
+TASK [Enable our site and disable the default one] *****************************
+ok: [app] => (item={'name': 'cc-demo', 'src': '/etc/nginx/sites-available/cc-demo', 'state': 'link'})
+ok: [app] => (item={'name': 'default', 'state': 'absent'})
+
+TASK [Keep nginx running, now and after a reboot] ******************************
+ok: [app]
+
+PLAY RECAP *********************************************************************
+app                        : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
