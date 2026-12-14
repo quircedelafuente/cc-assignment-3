@@ -1,0 +1,147 @@
+- name: Turn a bare Ubuntu VM into the cc-demo web service
+  hosts: web
+  become: true
+
+  vars:
+    app_name: cc-demo
+    app_user: ccdemo
+    app_port: 8000
+    app_dir: /opt/cc-demo
+    venv_dir: /opt/cc-demo/venv
+    data_mount: /srv/cc-demo-data
+    greeting: "Hello from a VM that Terraform built and Ansible configured"
+    gunicorn_workers: 2
+    python_packages:
+      - flask==3.1.0
+      - gunicorn==23.0.0
+    system_packages:
+      - nginx
+      - python3-venv
+      - curl
+    # The data disk shows up as /dev/disk/azure/scsi1/lun<N>; Terraform writes N into the inventory.
+    data_device: "/dev/disk/azure/scsi1/lun{{ data_disk_lun }}"
+
+  tasks:
+    - name: Install system packages
+      ansible.builtin.apt:
+        name: "{{ system_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the unprivileged account the service runs as
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        system: true
+        shell: /usr/sbin/nologin
+        home: "{{ app_dir }}"
+        create_home: false
+
+    # ---------- storage: the managed data disk ----------
+
+    - name: Put a filesystem on the data disk, only if it has none
+      community.general.filesystem:
+        dev: "{{ data_device }}"
+        fstype: ext4
+
+    - name: Mount the data disk now and on every boot
+      ansible.posix.mount:
+        path: "{{ data_mount }}"
+        src: "{{ data_device }}"
+        fstype: ext4
+        opts: defaults,nofail
+        state: mounted
+
+    - name: Give the service account the data directory
+      ansible.builtin.file:
+        path: "{{ data_mount }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0750"
+
+    # ---------- application ----------
+
+    - name: Create the application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: root
+        group: "{{ app_user }}"
+        mode: "0755"
+
+    - name: Copy the application code
+      ansible.builtin.copy:
+        src: ../app/app.py
+        dest: "{{ app_dir }}/app.py"
+        owner: root
+        group: "{{ app_user }}"
+        mode: "0644"
+      notify: Restart the application
+
+    - name: Install pinned Python dependencies into a virtual environment
+      ansible.builtin.pip:
+        name: "{{ python_packages }}"
+        virtualenv: "{{ venv_dir }}"
+        virtualenv_command: python3 -m venv
+      notify: Restart the application
+
+    - name: Write the application's environment file
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "/etc/{{ app_name }}.env"
+        owner: root
+        group: "{{ app_user }}"
+        mode: "0640"
+      notify: Restart the application
+
+    - name: Install the systemd unit
+      ansible.builtin.template:
+        src: templates/app.service.j2
+        dest: "/etc/systemd/system/{{ app_name }}.service"
+        mode: "0644"
+      notify: Restart the application
+
+    - name: Keep the application running, now and after a reboot
+      ansible.builtin.systemd_service:
+        name: "{{ app_name }}"
+        state: started
+        enabled: true
+        daemon_reload: true
+
+    # ---------- nginx in front ----------
+
+    - name: Write the nginx site that proxies to the application
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: "/etc/nginx/sites-available/{{ app_name }}"
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Enable our site and disable the default one
+      ansible.builtin.file:
+        path: "/etc/nginx/sites-enabled/{{ item.name }}"
+        src: "{{ item.src | default(omit) }}"
+        state: "{{ item.state }}"
+      loop:
+        - { name: "{{ app_name }}", src: "/etc/nginx/sites-available/{{ app_name }}", state: link }
+        - { name: default, state: absent }
+      notify: Reload nginx
+
+    - name: Keep nginx running, now and after a reboot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart the application
+      ansible.builtin.systemd_service:
+        name: "{{ app_name }}"
+        state: restarted
+        daemon_reload: true
+
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

@@ -1,0 +1,20 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ app_name }} (Flask behind gunicorn)
+After=network-online.target {{ data_mount | regex_replace('^/', '') | replace('/', '-') }}.mount
+Wants=network-online.target
+RequiresMountsFor={{ data_mount }}
+
+[Service]
+User={{ app_user }}
+Group={{ app_user }}
+WorkingDirectory={{ app_dir }}
+EnvironmentFile=/etc/{{ app_name }}.env
+ExecStart={{ venv_dir }}/bin/gunicorn --workers {{ gunicorn_workers }} --bind 127.0.0.1:{{ app_port }} app:app
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths={{ data_mount }}
+
+[Install]
+WantedBy=multi-user.target
