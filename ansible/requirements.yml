@@ -1,0 +1,7 @@
+---
+# Versions that support the ansible-core 2.18 used for the evidence runs.
+collections:
+  - name: ansible.posix
+    version: ">=1.5.4,<3.0.0"
+  - name: community.general
+    version: ">=10.0.0,<11.0.0"

@@ -1,7 +1,6 @@
 variable "owner" {
   description = "Short name that goes into every resource name and tag: lowercase letters, digits or hyphens."
   type        = string
-  default     = "quirce"
 
   validation {
     condition     = can(regex("^[a-z0-9-]{2,20}$", var.owner))
@@ -12,13 +11,13 @@ variable "owner" {
 variable "location" {
   description = "Azure region. It must be allowed by the subscription's policy and offer the VM size below."
   type        = string
-  default     = "swedencentral"
+  default     = "denmarkeast"
 }
 
 variable "vm_size" {
-  description = "VM size. Use the smallest B-series size the region offers and the vCPU quota allows (e.g. Standard_B2pts_v2); see the README for why the default is not B-series on my subscription."
+  description = "VM size: the smallest B-series size the region offers and the vCPU quota allows (see evidence/a0-checks.txt)."
   type        = string
-  default     = "Standard_D2ps_v6"
+  default     = "Standard_B1s"
 }
 
 variable "admin_username" {
@@ -34,9 +33,13 @@ variable "ssh_public_key_path" {
 }
 
 variable "ssh_source_cidr" {
-  description = "Address range allowed to reach port 22. Narrow it to your own IP (x.x.x.x/32) whenever you can."
+  description = "Address range allowed to reach port 22, in CIDR form: your own IP as x.x.x.x/32. No default, so SSH is never opened to the internet by accident."
   type        = string
-  default     = "*"
+
+  validation {
+    condition     = var.ssh_source_cidr != "*" && can(cidrhost(var.ssh_source_cidr, 0))
+    error_message = "Give a CIDR range such as 203.0.113.7/32, not \"*\"."
+  }
 }
 
 variable "vnet_cidr" {

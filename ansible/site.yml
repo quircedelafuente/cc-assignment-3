@@ -1,3 +1,4 @@
+---
 - name: Turn a bare Ubuntu VM into the cc-demo web service
   hosts: web
   become: true

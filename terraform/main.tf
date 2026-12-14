@@ -154,7 +154,7 @@ resource "azurerm_virtual_machine_data_disk_attachment" "data" {
 resource "local_file" "inventory" {
   filename        = "${path.module}/../ansible/inventory.ini"
   file_permission = "0644"
-  content = templatefile("${path.module}/inventory.tftpl", {
+  content = templatefile("${path.module}/../ansible/inventory.tftpl", {
     host     = azurerm_public_ip.main.ip_address
     user     = var.admin_username
     key_path = trimsuffix(pathexpand(var.ssh_public_key_path), ".pub")
