@@ -7,9 +7,9 @@ locals {
     managed-by = "terraform"
   }, var.tags)
 
-  # Sizes with a "p" after the vCPU count (B2pts_v2, B2pls_v2...) are Ampere Arm64 machines
+  # Sizes with a "p" right after the vCPU count (B2pts_v2, D2ps_v6...) are Arm64 machines
   # and need the Arm64 build of the image.
-  image_sku = can(regex("^Standard_B[0-9]+p", var.vm_size)) ? "server-arm64" : "server"
+  image_sku = can(regex("^Standard_[A-Z]+[0-9]+p", var.vm_size)) ? "server-arm64" : "server"
 }
 
 resource "azurerm_resource_group" "main" {

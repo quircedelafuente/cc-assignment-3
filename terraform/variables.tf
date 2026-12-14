@@ -16,9 +16,9 @@ variable "location" {
 }
 
 variable "vm_size" {
-  description = "VM size: the smallest B-series size that the region offers and the vCPU quota allows."
+  description = "VM size. Use the smallest B-series size the region offers and the vCPU quota allows (e.g. Standard_B2pts_v2); see the README for why the default is not B-series on my subscription."
   type        = string
-  default     = "Standard_B2pts_v2"
+  default     = "Standard_D2ps_v6"
 }
 
 variable "admin_username" {

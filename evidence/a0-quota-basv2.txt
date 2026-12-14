@@ -1,0 +1,320 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.main will be created
+  + resource "azurerm_linux_virtual_machine" "main" {
+      + admin_username                                         = "azureuser"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = (known after apply)
+      + disable_password_authentication                        = true
+      + disk_controller_type                                   = (known after apply)
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "swedencentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "vm-cc-a3-quirce"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "rg-cc-a3-quirce"
+      + size                                                   = "Standard_B2ats_v2"
+      + tags                                                   = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = <<-EOT
+                ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL2XTrSkhDXdBkr6yYIRh/UnIA0U+Km+nEqhjsf+fvvU cc-a3
+            EOT
+          + username   = "azureuser"
+        }
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + id                        = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "StandardSSD_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_managed_disk.data will be created
+  + resource "azurerm_managed_disk" "data" {
+      + create_option                     = "Empty"
+      + disk_iops_read_only               = (known after apply)
+      + disk_iops_read_write              = (known after apply)
+      + disk_mbps_read_only               = (known after apply)
+      + disk_mbps_read_write              = (known after apply)
+      + disk_size_gb                      = 4
+      + id                                = (known after apply)
+      + location                          = "swedencentral"
+      + logical_sector_size               = (known after apply)
+      + max_shares                        = (known after apply)
+      + name                              = "disk-cc-a3-quirce-data"
+      + network_access_policy             = "AllowAll"
+      + optimized_frequent_attach_enabled = false
+      + performance_plus_enabled          = false
+      + public_network_access_enabled     = true
+      + resource_group_name               = "rg-cc-a3-quirce"
+      + source_uri                        = (known after apply)
+      + storage_account_type              = "StandardSSD_LRS"
+      + tags                              = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+      + tier                              = (known after apply)
+    }
+
+  # azurerm_network_interface.main will be created
+  + resource "azurerm_network_interface" "main" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "swedencentral"
+      + mac_address                    = (known after apply)
+      + name                           = "nic-cc-a3-quirce"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "rg-cc-a3-quirce"
+      + tags                           = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "primary"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = (known after apply)
+          + private_ip_address_allocation                      = "Dynamic"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_security_group.main will be created
+  + resource "azurerm_network_security_group" "main" {
+      + id                  = (known after apply)
+      + location            = "swedencentral"
+      + name                = "nsg-cc-a3-quirce"
+      + resource_group_name = "rg-cc-a3-quirce"
+      + security_rule       = [
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "22"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "allow-ssh"
+              + priority                                   = 1000
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "79.72.55.161/32"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "80"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "allow-http"
+              + priority                                   = 1010
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "*"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + tags                = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+    }
+
+  # azurerm_public_ip.main will be created
+  + resource "azurerm_public_ip" "main" {
+      + allocation_method       = "Static"
+      + ddos_protection_mode    = "VirtualNetworkInherited"
+      + fqdn                    = (known after apply)
+      + id                      = (known after apply)
+      + idle_timeout_in_minutes = 4
+      + ip_address              = (known after apply)
+      + ip_version              = "IPv4"
+      + location                = "swedencentral"
+      + name                    = "pip-cc-a3-quirce"
+      + resource_group_name     = "rg-cc-a3-quirce"
+      + sku                     = "Standard"
+      + sku_tier                = "Regional"
+      + tags                    = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+    }
+
+  # azurerm_resource_group.main will be created
+  + resource "azurerm_resource_group" "main" {
+      + id       = (known after apply)
+      + location = "swedencentral"
+      + name     = "rg-cc-a3-quirce"
+      + tags     = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+    }
+
+  # azurerm_subnet.main will be created
+  + resource "azurerm_subnet" "main" {
+      + address_prefixes                              = [
+          + "10.30.1.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "snet-web"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "rg-cc-a3-quirce"
+      + virtual_network_name                          = "vnet-cc-a3-quirce"
+    }
+
+  # azurerm_subnet_network_security_group_association.main will be created
+  + resource "azurerm_subnet_network_security_group_association" "main" {
+      + id                        = (known after apply)
+      + network_security_group_id = (known after apply)
+      + subnet_id                 = (known after apply)
+    }
+
+  # azurerm_virtual_machine_data_disk_attachment.data will be created
+  + resource "azurerm_virtual_machine_data_disk_attachment" "data" {
+      + caching                   = "ReadWrite"
+      + create_option             = "Attach"
+      + id                        = (known after apply)
+      + lun                       = 0
+      + managed_disk_id           = (known after apply)
+      + virtual_machine_id        = (known after apply)
+      + write_accelerator_enabled = false
+    }
+
+  # azurerm_virtual_network.main will be created
+  + resource "azurerm_virtual_network" "main" {
+      + address_space                  = [
+          + "10.30.0.0/16",
+        ]
+      + dns_servers                    = (known after apply)
+      + guid                           = (known after apply)
+      + id                             = (known after apply)
+      + location                       = "swedencentral"
+      + name                           = "vnet-cc-a3-quirce"
+      + private_endpoint_vnet_policies = "Disabled"
+      + resource_group_name            = "rg-cc-a3-quirce"
+      + subnet                         = (known after apply)
+      + tags                           = {
+          + "assignment" = "3"
+          + "course"     = "cloud-computing"
+          + "managed-by" = "terraform"
+          + "owner"      = "quirce"
+        }
+    }
+
+  # local_file.inventory will be created
+  + resource "local_file" "inventory" {
+      + content              = (known after apply)
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0777"
+      + file_permission      = "0644"
+      + filename             = "./../ansible/inventory.ini"
+      + id                   = (known after apply)
+    }
+
+Plan: 11 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + app_url        = (known after apply)
+  + public_ip      = (known after apply)
+  + resource_group = "rg-cc-a3-quirce"
+  + ssh            = (known after apply)
+azurerm_resource_group.main: Creating...
+azurerm_resource_group.main: Still creating... [00m10s elapsed]
+azurerm_resource_group.main: Still creating... [00m20s elapsed]
+azurerm_resource_group.main: Creation complete after 24s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce]
+azurerm_virtual_network.main: Creating...
+azurerm_managed_disk.data: Creating...
+azurerm_public_ip.main: Creating...
+azurerm_network_security_group.main: Creating...
+azurerm_managed_disk.data: Creation complete after 4s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Compute/disks/disk-cc-a3-quirce-data]
+azurerm_network_security_group.main: Creation complete after 6s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkSecurityGroups/nsg-cc-a3-quirce]
+azurerm_public_ip.main: Creation complete after 7s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/publicIPAddresses/pip-cc-a3-quirce]
+azurerm_virtual_network.main: Creation complete after 10s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce]
+azurerm_subnet.main: Creating...
+azurerm_subnet.main: Creation complete after 5s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_subnet_network_security_group_association.main: Creating...
+azurerm_network_interface.main: Creating...
+azurerm_subnet_network_security_group_association.main: Creation complete after 6s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/virtualNetworks/vnet-cc-a3-quirce/subnets/snet-web]
+azurerm_network_interface.main: Creation complete after 9s [id=/subscriptions/d6504d80-d6e5-4c1e-bae3-6c79df995b62/resourceGroups/rg-cc-a3-quirce/providers/Microsoft.Network/networkInterfaces/nic-cc-a3-quirce]
+azurerm_linux_virtual_machine.main: Creating...
+
+Error: creating Linux Virtual Machine (Subscription: "d6504d80-d6e5-4c1e-bae3-6c79df995b62"
+Resource Group Name: "rg-cc-a3-quirce"
+Virtual Machine Name: "vm-cc-a3-quirce"): performing CreateOrUpdate: unexpected status 409 (409 Conflict) with error: OperationNotAllowed: Operation could not be completed as it results in exceeding approved standardBasv2Family Cores quota. Additional details - Deployment Model: Resource Manager, Location: swedencentral, Current Limit: 0, Current Usage: 0, Additional Required: 2, (Minimum) New Limit Required: 2. Setup Alerts when Quota reaches threshold. Learn more at https://aka.ms/quotamonitoringalerting . Submit a request for Quota increase at https://aka.ms/ProdportalCRP/#blade/Microsoft_Azure_Capacity/UsageAndQuota.ReactView/Parameters/%7B%22subscriptionId%22:%22d6504d80-d6e5-4c1e-bae3-6c79df995b62%22,%22command%22:%22openQuotaApprovalBlade%22,%22quotas%22:[%7B%22location%22:%22swedencentral%22,%22providerId%22:%22Microsoft.Compute%22,%22resourceName%22:%22standardBasv2Family%22,%22quotaRequest%22:%7B%22properties%22:%7B%22limit%22:2,%22unit%22:%22Count%22,%22name%22:%7B%22value%22:%22standardBasv2Family%22%7D%7D%7D%7D]%7D by specifying parameters listed in the ‘Details’ section for deployment to succeed. Please read more about quota limits at https://docs.microsoft.com/en-us/azure/azure-supportability/per-vm-quota-requests
+
+  with azurerm_linux_virtual_machine.main,
+  on main.tf line 97, in resource "azurerm_linux_virtual_machine" "main":
+  97: resource "azurerm_linux_virtual_machine" "main" {
+
